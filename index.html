@@ -144,6 +144,23 @@ h2 .outline{color:transparent;-webkit-text-stroke:2px var(--cream)}
 .counter b i{font-style:normal;color:var(--red2)}
 .counter>span{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:block;margin-top:8px}
 </style>
+
+<style>
+/* clean routes + scroll-to-top (Akku 2026-12-30: no # in URL) */
+.nav-links a.active{color:var(--amber)}
+.nav-links a.active::after{width:100%}
+.to-top{position:fixed;right:18px;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:165;width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,246,233,.35);background:rgba(20,13,10,.94);color:var(--cream);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 16px 38px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .35s,transform .35s,visibility .35s,background .25s,bottom .35s}
+.to-top svg{width:22px;height:22px}
+.to-top.on{opacity:1;visibility:visible;transform:none}
+.to-top:hover{background:var(--red);color:#fff}
+.to-top:active{transform:scale(.93)}
+.to-top:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+@media(max-width:680px){
+  /* sit above the Call/WhatsApp/Directions sticky bar; hop above View Order pill when cart shows */
+  .to-top{right:12px;width:48px;height:48px;bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body:has(.float-cart.on) .to-top{bottom:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+</style>
 </head>
 <body>
 <div id="progress"></div>
@@ -496,15 +513,15 @@ footer p,footer a{color:var(--muted);font-size:15.5px}
 
 <nav id="nav">
   <div class="wrap nav-in">
-    <a class="logo" href="#top" aria-label="Tasty Notes home">
+    <a class="logo" href="/" aria-label="Tasty Notes home">
       <img class="logo-dp" alt="Tasty Notes logo" width="50" height="50" decoding="async"><script>document.currentScript.previousElementSibling.src=__IMG.i0</script>
       <span class="logo-name">Tasty Notes<small>Restaurant · Dubai · Ajman</small></span>
     </a>
     <div class="nav-links">
-      <a href="#signature">Signature</a><a href="#menu">Menu Book</a><a href="#story">Story</a><a href="#gallery">Gallery</a><a href="#outlets">Outlets</a>
+      <a href="/signature">Signature</a><a href="/menu">Menu Book</a><a href="/story">Story</a><a href="/gallery">Gallery</a><a href="/outlets">Outlets</a>
     </div>
     <div class="nav-cta" style="display:flex;gap:12px;align-items:center;margin-left:8px">
-      <a class="btn btn-red magnetic" href="#outlets" style="padding:12px 25px;min-height:49px">Find an outlet</a>
+      <a class="btn btn-red magnetic" href="/outlets" style="padding:12px 25px;min-height:49px">Find an outlet</a>
       <button class="cart-btn" id="openCart" aria-label="Open your order">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span class="cart-count" id="cartCount">0</span>
@@ -525,7 +542,7 @@ footer p,footer a{color:var(--muted);font-size:15.5px}
       </h1>
       <p class="hero-sub hero-in">Kerala's finest non-veg flavours, made for Dubai — <b>6 AM fish fry</b>, flaky porotta &amp; beef, traditional biryani and a hot karak. A mother's touch, minutes from you.</p>
       <div class="hero-ctas hero-in">
-        <a class="btn btn-red magnetic" href="#menu">Open the menu book →</a>
+        <a class="btn btn-red magnetic" href="/menu">Open the menu book →</a>
         <a class="btn btn-ghost magnetic" href="https://wa.me/971504054811?text=Hello%20Tasty%20Notes!%20I%20would%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp</a>
       </div>
       <div class="hero-facts hero-in">
@@ -704,7 +721,7 @@ footer p,footer a{color:var(--muted);font-size:15.5px}
         <div class="foot-links">
           <a href="https://www.instagram.com/tastynotesuae/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>@tastynotesuae</a>
           <a href="https://www.google.com/maps/search/?api=1&query=Tasty+Notes+Restaurant+10D+Street+Al+Karama+Dubai" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Directions to Karama</a>
-          <a href="#menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Open the menu book</a>
+          <a href="/menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Open the menu book</a>
         </div>
       </div>
     </div>
@@ -1358,6 +1375,123 @@ if (window.gsap && !reduced){
     bookIO.observe(bookEl);
   }
 }
+</script>
+
+<button class="to-top" id="toTop" type="button" aria-label="Scroll to top" title="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+</button>
+<script>
+/* Clean routes: /signature /menu /story /gallery /outlets (no #).
+   Direct loads/refresh on those paths are rewritten to index.html by vercel.json. */
+(function(){
+  var ROUTES = {'/':'top','/signature':'signature','/menu':'menu','/story':'story','/gallery':'gallery','/outlets':'outlets',
+                '/belief':'belief','/breakfast':'breakfast','/reviews':'reviews'};
+  var NAV_OFFSET = 70;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var spyLockUntil = 0, userMoved = false;
+
+  function norm(path){ path = (path || '/').replace(/\/+$/,''); return path === '' ? '/' : path; }
+  function routeOf(path){ path = norm(path); return Object.prototype.hasOwnProperty.call(ROUTES, path) ? path : null; }
+  function sectionTop(id){
+    var el = document.getElementById(id);
+    if (!el) return 0;
+    if (id === 'top') return 0;
+    var anchor = el.closest ? (el.closest('.pin-spacer') || el) : el;
+    return Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - NAV_OFFSET);
+  }
+  function scrollToY(y, smooth){
+    if (smooth && !reduced){ window.scrollTo({top:y, behavior:'smooth'}); return; }
+    var de = document.documentElement, prev = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    de.style.scrollBehavior = prev;
+  }
+  function setActive(path){
+    document.querySelectorAll('.nav-links a').forEach(function(a){
+      var on = norm(a.getAttribute('href')) === path;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
+    });
+  }
+  function go(path, push, smooth){
+    var id = ROUTES[path]; if (!id) return false;
+    spyLockUntil = Date.now() + (smooth ? 900 : 350);
+    if (push && norm(location.pathname) !== path) history.pushState({route:path}, '', path);
+    setActive(path);
+    scrollToY(sectionTop(id), smooth);
+    return true;
+  }
+
+  /* intercept in-page route links (nav, logo, hero/footer CTAs) */
+  document.addEventListener('click', function(e){
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest ? e.target.closest('a[href^="/"]') : null;
+    if (!a || a.target === '_blank') return;
+    var path = routeOf(a.getAttribute('href'));
+    if (!path) return;
+    e.preventDefault();
+    go(path, true, true);
+  });
+
+  window.addEventListener('popstate', function(){
+    var path = routeOf(location.pathname) || '/';
+    go(path, false, true);
+  });
+
+  /* scroll-to-top button: appears after 600px */
+  var toTop = document.getElementById('toTop'), ticking = false;
+  function onScroll(){
+    ticking = false;
+    toTop.classList.toggle('on', window.scrollY > 600);
+  }
+  window.addEventListener('scroll', function(){
+    if (!ticking){ ticking = true; requestAnimationFrame(onScroll); }
+  }, {passive:true});
+  onScroll();
+  toTop.addEventListener('click', function(){ go('/', true, true); });
+
+  /* scroll-spy: keep the clean route in the URL as sections pass (replace, no history spam) */
+  if ('IntersectionObserver' in window){
+    var spy = new IntersectionObserver(function(entries){
+      if (Date.now() < spyLockUntil) return;
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        var path = en.target.id === 'top' ? '/' : '/' + en.target.id;
+        if (norm(location.pathname) !== path) history.replaceState({route:path}, '', path);
+        setActive(path);
+      });
+    }, {rootMargin:'-40% 0px -55% 0px'});
+    ['top','signature','menu','story','gallery','outlets'].forEach(function(id){
+      var el = document.getElementById(id); if (el) spy.observe(el);
+    });
+  }
+
+  /* initial position: clean path, or legacy #hash converted to clean route */
+  var initial = routeOf(location.pathname);
+  if (!initial && location.hash){
+    var legacy = '/' + location.hash.replace(/^#\/?/,'');
+    if (routeOf(legacy)) initial = norm(legacy);
+  }
+  if (initial){
+    if (location.hash || norm(location.pathname) !== initial)
+      history.replaceState({route:initial}, '', initial);
+    setActive(initial);
+    if (initial !== '/'){
+      spyLockUntil = Date.now() + 1600;
+      scrollToY(sectionTop(ROUTES[initial]), false);
+      ['wheel','touchstart','keydown'].forEach(function(ev){
+        window.addEventListener(ev, function(){ userMoved = true; }, {passive:true, once:true});
+      });
+      /* re-pin once layout/fonts/GSAP settle, unless Akku already scrolled */
+      window.addEventListener('load', function(){
+        if (!userMoved) scrollToY(sectionTop(ROUTES[initial]), false);
+        setTimeout(function(){
+          if (!userMoved) scrollToY(sectionTop(ROUTES[initial]), false);
+        }, 500);
+      });
+    }
+  }
+})();
 </script>
 </body>
 </html>
