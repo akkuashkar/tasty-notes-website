@@ -554,6 +554,46 @@ html.table-mode .float-cart,body.table-mode .float-cart{bottom:calc(22px + env(s
 .tbl-step b{min-width:26px;text-align:center;font-size:16px}
 .tbl-foot{color:var(--muted);text-align:center;font-size:13px;margin-top:34px}
 body.table-mode .drawer-head p::after{content:' · table order'}
+
+/* ---------- dish search (menu book + table QR menu) ---------- */
+.dish-search{max-width:620px;margin:26px auto 0;text-align:left}
+.dish-search-box{position:relative;display:flex;align-items:center}
+.dish-search-box svg{position:absolute;left:18px;width:20px;height:20px;color:var(--amber);pointer-events:none}
+.dish-search input{width:100%;background:rgba(20,13,10,.92);border:1.5px solid var(--line);border-radius:999px;color:var(--cream);font:inherit;font-size:16.5px;padding:15px 52px 15px 48px;outline:none;box-shadow:0 18px 42px rgba(0,0,0,.35);transition:border-color .25s,box-shadow .25s}
+.dish-search input::placeholder{color:#a98f7c}
+.dish-search input:focus{border-color:var(--amber);box-shadow:0 0 0 4px rgba(255,176,58,.16),0 18px 42px rgba(0,0,0,.35)}
+.dish-search input::-webkit-search-cancel-button{display:none}
+.search-clear{position:absolute;right:7px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:16px;transition:background .2s,color .2s}
+.search-clear:hover{background:rgba(255,246,233,.1);color:var(--cream)}
+.search-clear[hidden]{display:none}
+.search-status{color:var(--muted);font-size:13px;font-weight:700;margin:11px 6px 0;min-height:18px}
+.search-results{margin-top:8px;background:rgba(20,13,10,.96);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 28px 64px rgba(0,0,0,.5)}
+.search-results[hidden]{display:none}
+.search-row{display:flex;align-items:center;gap:14px;padding:15px 16px;border-top:1px solid var(--line);text-align:left}
+.search-row:first-child{border-top:none}
+.search-row h3{font-size:16.5px;line-height:1.3}
+.search-row h3 mark{background:rgba(255,176,58,.32);color:var(--cream);border-radius:4px;padding:0 2px}
+.search-row p{color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:2px}
+.search-row .cat{display:block;color:var(--amber);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-top:5px}
+.search-row .add-btn{flex:none;background:var(--red);color:#fff;box-shadow:0 10px 24px rgba(224,30,20,.35)}
+.search-row .add-btn:hover{background:var(--cream);color:#1c1008}
+.search-row .add-btn.added{background:#1faa55;color:#fff}
+.search-empty{padding:26px 20px;text-align:center;color:var(--muted);font-size:15px}
+.search-empty b{color:var(--cream)}
+.tbl-search{position:sticky;top:76px;z-index:90;margin:0 0 8px;padding:8px 0;background:rgba(10,6,5,.96);border-radius:18px}
+.tbl-search .dish-search{margin:0;max-width:none}
+.tbl-no-results{text-align:center;padding:38px 18px;color:var(--muted)}
+.tbl-no-results[hidden]{display:none}
+.tbl-no-results b{display:block;color:var(--cream);font-size:18px;margin-bottom:6px}
+.tbl-no-results button{margin-top:16px;background:var(--cream);color:#1a0f08;font-weight:900;border-radius:999px;padding:12px 22px;min-height:48px}
+@media(max-width:680px){
+  .dish-search{margin-top:22px}
+  .dish-search input{font-size:16px;padding:14px 50px 14px 46px}
+  .search-row{padding:14px 13px;gap:10px}
+  .search-row .add-btn{padding:10px 16px;min-height:44px}
+  .tbl-search{top:68px}
+}
+
 </style>
 
 <nav id="nav">
@@ -673,6 +713,14 @@ body.table-mode .drawer-head p::after{content:' · table order'}
       <span class="hand">discover</span>
       <h2>Our <span class="redword">Menu</span> Book</h2>
       <p>Our chef's notebook, on your screen. <b>Drag a page corner</b> and turn it like the real book on your table — tap <b>+ Add</b> on anything you fancy.</p>
+      <div class="dish-search">
+        <div class="dish-search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input id="menuSearch" type="search" placeholder="Search dishes — try biryani, beef, karak…" aria-label="Search dishes in the menu" autocomplete="off" enterkeyhint="search">
+          <button class="search-clear" id="menuSearchClear" type="button" aria-label="Clear dish search" hidden>✕</button>
+        </div>
+        <p class="search-status" id="menuSearchStatus" aria-live="polite"></p>
+        <div class="search-results" id="menuSearchResults" hidden></div>
+      </div>
     </div>
     <div class="book-stage" id="bookStage">
       <div class="book-spot"></div>
@@ -796,12 +844,26 @@ body.table-mode .drawer-head p::after{content:' · table order'}
       <input id="tblName" type="text" placeholder="e.g. Akku" autocomplete="name" maxlength="40">
       <small>Saved on this phone only, so next time it is already filled.</small>
     </div>
+    <div class="tbl-search">
+      <div class="dish-search">
+        <div class="dish-search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input id="tblSearch" type="search" placeholder="Search dishes — biryani, beef, karak…" aria-label="Search dishes in the table menu" autocomplete="off" enterkeyhint="search">
+          <button class="search-clear" id="tblSearchClear" type="button" aria-label="Clear dish search" hidden>✕</button>
+        </div>
+        <p class="search-status" id="tblSearchStatus" aria-live="polite"></p>
+      </div>
+    </div>
     <div class="tbl-prev" id="tblPrev" hidden>
       <h2>Your previous orders</h2>
       <p class="sub">From this phone — tap Reorder to add the same dishes again.</p>
       <div id="tblPrevList"></div>
     </div>
     <div id="tblMenu"></div>
+    <div class="tbl-no-results" id="tblNoResults" hidden>
+      <b>No dish found</b>
+      Try “biryani”, “beef” or “karak” — or clear the search to see the full menu.
+      <br><button type="button" id="tblNoResultsClear">Show full menu</button>
+    </div>
     <p class="tbl-foot">Prices are confirmed by the restaurant on WhatsApp before cooking.<br>Tasty Notes · Happiness in every dish</p>
   </div>
 </section>
@@ -1598,6 +1660,147 @@ if (window.gsap && !reduced){
     window.scrollTo({top:0, behavior:'smooth'});
   });
   window.scrollTo(0, 0);
+})();
+</script>
+<script>
+/* ---------- dish search: menu book results + table menu filter ---------- */
+(function(){
+  var SYNONYMS = {
+    parotta:['porotta'], poratta:['porotta'], paratha:['porotta'],
+    tea:['karak','sulaimani','chai'], chai:['karak','sulaimani'],
+    chicken:['chicken','kozhi'], kozhi:['kozhi','chicken'],
+    tapioca:['kappa'], cassava:['kappa'],
+    breakfast:['breakfast','6 am'], snack:['snacks','puffs','vada'],
+    veg:['veg','vegetarian'], vegetarian:['veg']
+  };
+  function norm(t){
+    return String(t || '').toLowerCase().replace(/&amp;/g,' and ')
+      .replace(/<[^>]*>/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+  }
+  function tokens(q){ var n = norm(q); return n ? n.split(' ') : []; }
+  function matches(haystack, q){
+    var hay = ' ' + norm(haystack) + ' ';
+    return tokens(q).every(function(tok){
+      var options = [tok].concat(SYNONYMS[tok] || []);
+      return options.some(function(o){ return hay.indexOf(norm(o)) !== -1; });
+    });
+  }
+  function esc(t){
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function highlight(name, q){
+    var out = esc(name);
+    tokens(q).sort(function(a,b){ return b.length - a.length; }).forEach(function(tok){
+      if (tok.length < 2) return;
+      out = out.replace(new RegExp('(' + tok.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','ig'), '<mark>$1</mark>');
+    });
+    return out;
+  }
+  function wireClear(input, clearBtn, onChange){
+    function sync(){ clearBtn.hidden = !input.value; }
+    input.addEventListener('input', function(){ sync(); onChange(); });
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && input.value){ input.value = ''; sync(); onChange(); }
+      if (e.key === 'Enter'){ e.preventDefault(); input.blur(); }
+    });
+    clearBtn.addEventListener('click', function(){
+      input.value = ''; sync(); onChange(); input.focus();
+    });
+    sync();
+  }
+
+  /* --- main menu book: search across every category, add straight from results --- */
+  var menuInput = document.getElementById('menuSearch');
+  if (menuInput && typeof MENU !== 'undefined'){
+    var byId = {}, order = [];
+    Object.keys(MENU).forEach(function(cat){
+      var c = MENU[cat], catName = c.title.replace(/<[^>]*>/g,'');
+      c.items.forEach(function(it){
+        if (!byId[it.id]){
+          byId[it.id] = {id:it.id, name:it.name, desc:it.desc, cats:[], hay:'', catHay:''};
+          order.push(byId[it.id]);
+        }
+        var d = byId[it.id];
+        if (d.cats.indexOf(catName) === -1) d.cats.push(catName);
+        d.hay += ' ' + it.name + ' ' + it.desc;
+        d.catHay += ' ' + catName + ' ' + c.note;
+      });
+    });
+    if (typeof DISHES !== 'undefined') DISHES.forEach(function(d){
+      if (byId[d.id]) byId[d.id].hay += ' ' + d.name + ' ' + d.desc + ' ' + (d.tag || '');
+    });
+    var results = document.getElementById('menuSearchResults');
+    var status = document.getElementById('menuSearchStatus');
+    function renderMenuSearch(){
+      var q = menuInput.value.trim();
+      if (!q){ results.hidden = true; results.innerHTML = ''; status.textContent = ''; return; }
+      var found = order.filter(function(d){ return matches(d.hay, q); });
+      if (!found.length) found = order.filter(function(d){ return matches(d.catHay, q); });
+      found.sort(function(a,b){
+        var an = norm(a.name), bn = norm(b.name), qn = norm(q);
+        return (bn.indexOf(qn) !== -1) - (an.indexOf(qn) !== -1);
+      });
+      status.textContent = found.length
+        ? found.length + (found.length === 1 ? ' dish' : ' dishes') + ' found — tap + Add to order'
+        : '';
+      results.hidden = false;
+      results.innerHTML = found.length ? found.map(function(d){
+        return '<div class="search-row"><div><h3>' + highlight(d.name, q) + '</h3>' +
+          '<p>' + esc(d.desc) + '</p><span class="cat">' + esc(d.cats.join(' · ')) + '</span></div>' +
+          '<button class="add-btn" data-add="' + d.id + '">+ Add</button></div>';
+      }).join('')
+      : '<div class="search-empty">No dish found for <b>“' + esc(q) + '”</b>.<br>Try “biryani”, “beef” or “karak”.</div>';
+    }
+    wireClear(menuInput, document.getElementById('menuSearchClear'), renderMenuSearch);
+  }
+
+  /* --- table QR menu: filter the list in place, categories hide when empty --- */
+  var tblInput = document.getElementById('tblSearch');
+  var tblMenu = document.getElementById('tblMenu');
+  if (tblInput && tblMenu && window.__TABLE){
+    var groups = [], current = null;
+    Array.prototype.forEach.call(tblMenu.children, function(el){
+      if (el.classList.contains('tbl-cat')){
+        current = {head:el, cat:el.textContent, items:[]};
+        groups.push(current);
+      } else if (el.classList.contains('tbl-item') && current){
+        current.items.push({el:el, hay:el.textContent});
+      }
+    });
+    var tblStatus = document.getElementById('tblSearchStatus');
+    var noResults = document.getElementById('tblNoResults');
+    var prev = document.getElementById('tblPrev');
+    function renderTableSearch(){
+      var q = tblInput.value.trim(), shown = 0;
+      var anyDirect = !q || groups.some(function(g){
+        return g.items.some(function(it){ return matches(it.hay, q); });
+      });
+      groups.forEach(function(g){
+        var visible = 0;
+        g.items.forEach(function(it){
+          var show = !q || (anyDirect ? matches(it.hay, q) : matches(g.cat, q));
+          it.el.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        g.head.style.display = visible ? '' : 'none';
+        shown += visible;
+      });
+      noResults.hidden = !(q && shown === 0);
+      tblStatus.textContent = q
+        ? (shown ? shown + (shown === 1 ? ' dish' : ' dishes') + ' found for “' + q + '”' : '')
+        : '';
+      if (prev && document.getElementById('tblPrevList').children.length)
+        prev.hidden = !!q;
+    }
+    wireClear(tblInput, document.getElementById('tblSearchClear'), renderTableSearch);
+    document.getElementById('tblNoResultsClear').addEventListener('click', function(){
+      tblInput.value = '';
+      document.getElementById('tblSearchClear').hidden = true;
+      renderTableSearch(); tblInput.focus();
+    });
+    renderTableSearch();
+  }
 })();
 </script>
 <script>
