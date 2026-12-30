@@ -600,6 +600,16 @@ body.table-mode .drawer-head p::after{content:' · table order'}
   .tbl-search{top:68px}
 }
 
+
+/* drinks page: 8 items, keep them all on the page */
+.pf-page.pg-compact .mi{padding:6px 0}
+.pf-page.pg-compact .mi p{font-size:17px}
+.pf-page.pg-compact .pg-note{margin-top:8px}
+@media (max-width:680px){
+  .pf-page.pg-compact .mi{padding:4px 0}
+  .pf-page.pg-compact .mi .add-btn{min-height:36px;padding:7px 14px}
+  .pf-page.pg-compact .pg-title{font-size:24px;margin-top:8px}
+}
 </style>
 
 <nav id="nav">
@@ -721,7 +731,7 @@ body.table-mode .drawer-head p::after{content:' · table order'}
       <p>Our chef's notebook, on your screen. <b>Drag a page corner</b> and turn it like the real book on your table — tap <b>+ Add</b> on anything you fancy.</p>
       <div class="dish-search">
         <div class="dish-search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-          <input id="menuSearch" type="search" placeholder="Search dishes — try biryani, beef, karak…" aria-label="Search dishes in the menu" autocomplete="off" enterkeyhint="search">
+          <input id="menuSearch" type="search" placeholder="Search dishes — try biryani, beef, coffee…" aria-label="Search dishes in the menu" autocomplete="off" enterkeyhint="search">
           <button class="search-clear" id="menuSearchClear" type="button" aria-label="Clear dish search" hidden>✕</button>
         </div>
         <p class="search-status" id="menuSearchStatus" aria-live="polite"></p>
@@ -853,7 +863,7 @@ body.table-mode .drawer-head p::after{content:' · table order'}
     <div class="tbl-search">
       <div class="dish-search">
         <div class="dish-search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-          <input id="tblSearch" type="search" placeholder="Search dishes — biryani, beef, karak…" aria-label="Search dishes in the table menu" autocomplete="off" enterkeyhint="search">
+          <input id="tblSearch" type="search" placeholder="Search dishes — biryani, beef, coffee…" aria-label="Search dishes in the table menu" autocomplete="off" enterkeyhint="search">
           <button class="search-clear" id="tblSearchClear" type="button" aria-label="Clear dish search" hidden>✕</button>
         </div>
         <p class="search-status" id="tblSearchStatus" aria-live="polite"></p>
@@ -952,6 +962,16 @@ var MENU = {
     {id:'karak', name:'Karak Chai', desc:'strong, sweet, steaming'},
     {id:'prawns', name:'Prawns Roast', desc:'tawa prawns in Kerala masala'},
     {id:'fish-curry', name:'Kerala Fish Curry', desc:'kudampuli tang, coconut heat'}
+  ]},
+  drinks:{title:'Tea, Coffee <em>&amp; Drinks</em>', note:'sip slow, stay a while', items:[
+    {id:'karak', name:'Karak Chai', desc:'strong, sweet, steaming'},
+    {id:'masala-tea', name:'Masala Tea', desc:'ginger, cardamom, hot milk'},
+    {id:'black-tea', name:'Black Tea', desc:'simple and strong, no milk'},
+    {id:'sulaimani', name:'Sulaimani Chai', desc:'spiced black tea, Malabar style'},
+    {id:'filter-coffee', name:'Filter Coffee', desc:'South Indian style, frothy milk'},
+    {id:'black-coffee', name:'Black Coffee', desc:'bold, sugar your way'},
+    {id:'cold-coffee', name:'Cold Coffee', desc:'chilled, creamy, lightly sweet'},
+    {id:'fresh-lime', name:'Fresh Lime', desc:'sweet or salted, ice cold'}
   ]}
 };
 var EXTRA = [
@@ -965,7 +985,13 @@ var EXTRA = [
   {id:'sulaimani', name:'Sulaimani Chai', img:__IMG.i8},
   {id:'parippu-vada', name:'Parippu Vada', img:__IMG.i9},
   {id:'prawns', name:'Prawns Roast', img:__IMG.i2},
-  {id:'fish-curry', name:'Kerala Fish Curry', img:__IMG.i2}
+  {id:'fish-curry', name:'Kerala Fish Curry', img:__IMG.i2},
+  {id:'masala-tea', name:'Masala Tea', img:__IMG.i8},
+  {id:'black-tea', name:'Black Tea', img:__IMG.i8},
+  {id:'filter-coffee', name:'Filter Coffee', img:__IMG.i8},
+  {id:'black-coffee', name:'Black Coffee', img:__IMG.i8},
+  {id:'cold-coffee', name:'Cold Coffee', img:__IMG.i8},
+  {id:'fresh-lime', name:'Fresh Lime', img:__IMG.i8}
 ];
 var OUTLETS = [
   {name:'Al Karama', em:'the flagship', addr:'10D Street, near Hamdan Colony, Al Karama, Dubai — non-veg breakfast from 6 AM', q:'Tasty+Notes+Restaurant+10D+Street+Al+Karama+Dubai'},
@@ -1081,7 +1107,8 @@ var PAGES = [
      '<li>Breakfast from 6 AM<span class="dots"></span><b>02</b></li>' +
      '<li>Porotta &amp; Beef<span class="dots"></span><b>04</b></li>' +
      '<li>Biryani &amp; Meals<span class="dots"></span><b>06</b></li>' +
-     '<li>Snacks &amp; Karak<span class="dots"></span><b>08</b></li></ul>' +
+     '<li>Snacks &amp; Karak<span class="dots"></span><b>08</b></li>' +
+     '<li>Tea, Coffee &amp; Drinks<span class="dots"></span><b>10</b></li></ul>' +
      '<p class="pg-note" style="text-align:center;margin-top:34px;font-size:27px">a mother\'s touch,<br>every single plate.</p><span class="pg-num">— 01 —</span>'},
   {html:listPage('breakfast',2)},
   {html:photoPage(__IMG.i2,'6 AM fish fry','straight off the tawa!',3)},
@@ -1091,7 +1118,8 @@ var PAGES = [
   {html:photoPage(__IMG.i1,'traditional biryani','layered with love',7)},
   {html:listPage('snacks',8)},
   {html:photoPage(__IMG.i9,'egg puffs & karak','evening sorted',9)},
-  {html:photoPage(__IMG.i4,'fish curry meals','banana-leaf lunch',10)},
+  {cls:'pg-compact', html:listPage('drinks',10)},
+  {html:photoPage(__IMG.i4,'fish curry meals','banana-leaf lunch',11)},
   {hard:true, cls:'pf-cover', html:'<div class="cover-in">' +
     '<img class="cover-logo" style="width:clamp(96px,14vw,132px);height:clamp(96px,14vw,132px)" src="'+__IMG.i0+'" alt="Tasty Notes logo">' +
     '<div class="cover-menu" style="font-size:clamp(32px,5vw,48px)">Come hungry.<br><em>Leave happy.</em></div>' +
@@ -1699,7 +1727,7 @@ if (window.gsap && !reduced){
 (function(){
   var SYNONYMS = {
     parotta:['porotta'], poratta:['porotta'], paratha:['porotta'],
-    tea:['karak','sulaimani','chai'], chai:['karak','sulaimani'],
+    tea:['karak','sulaimani','chai','tea'], chai:['karak','sulaimani','tea'], coffee:['coffee'], lime:['lime'],
     chicken:['chicken','kozhi'], kozhi:['kozhi','chicken'],
     tapioca:['kappa'], cassava:['kappa'],
     breakfast:['breakfast','6 am'], snack:['snacks','puffs','vada'],
@@ -1747,7 +1775,7 @@ if (window.gsap && !reduced){
   if (menuInput && typeof MENU !== 'undefined'){
     var byId = {}, order = [];
     Object.keys(MENU).forEach(function(cat){
-      var c = MENU[cat], catName = c.title.replace(/<[^>]*>/g,'');
+      var c = MENU[cat], catName = c.title.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&');
       c.items.forEach(function(it){
         if (!byId[it.id]){
           byId[it.id] = {id:it.id, name:it.name, desc:it.desc, cats:[], hay:'', catHay:''};
