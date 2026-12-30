@@ -162,8 +162,70 @@ h2 .outline{color:transparent;-webkit-text-stroke:2px var(--cream)}
   body:has(.float-cart.on) .to-top{bottom:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 </style>
+
+<style>
+/* ---------- welcome splash (Akku 2026-12-30) ---------- */
+#splash{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;touch-action:none;overscroll-behavior:none;color:var(--cream);
+  background:radial-gradient(620px 420px at 50% 38%,rgba(224,30,20,.28),transparent 65%),radial-gradient(520px 360px at 50% 78%,rgba(255,176,58,.14),transparent 65%),var(--black);
+  animation:splashFailsafe .45s ease 2.9s forwards}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility .45s}
+@keyframes splashFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+.splash-in{max-width:min(560px,92vw);animation:splashIn .7s cubic-bezier(.22,1.2,.36,1) both}
+@keyframes splashIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.splash-logo{position:relative;width:118px;height:118px;margin:0 auto 22px}
+.splash-logo img{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,246,233,.35);box-shadow:0 24px 60px rgba(0,0,0,.65);animation:splashPop .8s cubic-bezier(.34,1.7,.64,1) both}
+.splash-logo::before,.splash-logo::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,176,58,.55);animation:splashRing 1.6s ease-out infinite}
+.splash-logo::after{animation-delay:.55s;border-color:rgba(224,30,20,.55)}
+@keyframes splashPop{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes splashRing{from{opacity:.9;transform:scale(.82)}to{opacity:0;transform:scale(1.28)}}
+.splash-welcome{font-family:'Caveat',cursive;font-weight:700;font-size:clamp(34px,7vw,46px);line-height:1;color:var(--amber);animation:splashIn .7s .12s cubic-bezier(.22,1.2,.36,1) both}
+.splash-name{font-family:'Anton',Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(52px,13vw,92px);line-height:.98;letter-spacing:.02em;margin-top:8px;animation:splashIn .7s .22s cubic-bezier(.22,1.2,.36,1) both}
+.splash-name em{font-style:normal;color:var(--red2)}
+.splash-tag{margin-top:14px;font-size:12px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);animation:splashIn .7s .34s cubic-bezier(.22,1.2,.36,1) both}
+.splash-sub{margin-top:10px;font-size:16px;color:var(--cream);animation:splashIn .7s .42s cubic-bezier(.22,1.2,.36,1) both}
+.splash-bar{width:min(220px,58vw);height:5px;border-radius:99px;background:rgba(255,246,233,.16);margin:30px auto 0;overflow:hidden}
+.splash-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--amber));transform-origin:0 50%;animation:splashLoad 1.5s linear both}
+@keyframes splashLoad{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.splash-skip{margin-top:16px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(201,179,160,.75)}
+@media(max-width:680px){.splash-logo,.splash-logo img{width:104px;height:104px}}
+</style>
 </head>
 <body>
+<div id="splash" role="button" tabindex="0" aria-label="Welcome to Tasty Notes — tap to continue">
+  <div class="splash-in">
+    <div class="splash-logo"><img alt="Tasty Notes logo" width="118" height="118" decoding="async"><script>document.currentScript.previousElementSibling.src=__IMG.i0</script></div>
+    <div class="splash-welcome">Welcome to</div>
+    <div class="splash-name">Tasty <em>Notes</em></div>
+    <div class="splash-tag">Happiness in Every Dish</div>
+    <p class="splash-sub" id="splashSub">Restaurant · Dubai · Ajman</p>
+    <div class="splash-bar" aria-hidden="true"><i></i></div>
+    <div class="splash-skip">Tap to continue</div>
+  </div>
+</div>
+<script>
+/* welcome splash: brief, tap/key to skip, always removes itself (CSS failsafe too) */
+(function(){
+  var sp=document.getElementById('splash'); if(!sp) return;
+  var m=location.pathname.match(/^\/table\/(\d{1,3})\/?$/), q=new URLSearchParams(location.search).get('table');
+  var table=m?m[1]:(q&&/^\d{1,3}$/.test(q)?q:null);
+  if(table) document.getElementById('splashSub').textContent='Table '+table+' · Order from your table';
+  var done=false, started=Date.now();
+  function block(e){ if(!done && Date.now()-started<2900) e.preventDefault(); }
+  window.addEventListener('wheel',block,{passive:false});
+  window.addEventListener('touchmove',block,{passive:false});
+  function dismiss(){
+    if(done) return; done=true;
+    sp.classList.add('hide');
+    window.removeEventListener('wheel',block);
+    window.removeEventListener('touchmove',block);
+    setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },500);
+  }
+  sp.addEventListener('click',dismiss);
+  sp.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '||e.key==='Escape'){ e.preventDefault(); dismiss(); } });
+  setTimeout(dismiss,1500);
+})();
+</script>
+
 <div id="progress"></div>
 <style>
 /* ---------- 6 AM ritual ---------- */
