@@ -521,6 +521,9 @@ body.table-mode header.hero,body.table-mode main,body.table-mode footer,body.tab
 html.table-mode nav,body.table-mode nav{background:rgba(10,6,5,.96);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 html.table-mode .nav-cta,body.table-mode .nav-cta{margin-left:auto!important}
 html.table-mode .float-cart,body.table-mode .float-cart{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+/* table page: logo is decoration only — a mistaken tap must never leave the menu for the main site */
+html.table-mode .logo,body.table-mode .logo{pointer-events:none;cursor:default;-webkit-touch-callout:none;user-select:none}
+html.table-mode .logo:hover .logo-dp,body.table-mode .logo:hover .logo-dp{transform:none}
 #tableApp{padding:96px 0 120px;min-height:100svh}
 .tbl-wrap{width:min(680px,100% - 36px);margin-inline:auto}
 .tbl-head{text-align:center;margin-bottom:22px}
@@ -1593,6 +1596,20 @@ if (window.gsap && !reduced){
   var number = (m && m[1]) ? m[1] : (q && /^\d{1,3}$/.test(q) ? q : null);
   window.__TABLE = {number:number};
   document.body.classList.add('table-mode');
+  /* no redirection from the table page: logo loses its link, and any anchor
+     tap (logo or otherwise) is swallowed — customer stays on the menu.
+     The WhatsApp order send is a button (window.open), unaffected. */
+  var logo = document.querySelector('nav .logo');
+  if (logo){
+    logo.removeAttribute('href');
+    logo.setAttribute('aria-label', 'Tasty Notes');
+    logo.setAttribute('aria-disabled', 'true');
+    logo.setAttribute('tabindex', '-1');
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a') : null;
+    if (a){ e.preventDefault(); e.stopPropagation(); }
+  }, true);
   document.title = 'Tasty Notes — Table ' + (number || '') + ' Menu | Order from your table';
   document.getElementById('tblBadge').textContent = number ? ('Table ' + number) : 'Table order';
   /* drawer: no pickup/outlet choice at a table */
