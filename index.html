@@ -410,8 +410,11 @@ footer p,footer a{color:var(--muted);font-size:15.5px}
 .float-cart svg{width:20px;height:20px}
 @keyframes cartBounce{from{transform:translateY(28px) scale(.88);opacity:0}to{transform:none;opacity:1}}
 .fly-dot{position:fixed;z-index:300;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:19px;display:grid;place-items:center;pointer-events:none;box-shadow:0 14px 30px rgba(224,30,20,.55)}
-.toast{opacity:0;visibility:hidden;position:fixed;left:50%;bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,84px) rotate(-2deg);background:var(--cream);color:#1c1008;font-family:'Caveat',cursive;font-weight:700;font-size:25px;padding:12px 28px;border-radius:16px;z-index:210;box-shadow:0 24px 52px rgba(0,0,0,.55);transition:transform .5s cubic-bezier(.34,1.6,.64,1),opacity .3s;pointer-events:none;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
-.toast.on{transform:translate(-50%,0) rotate(-2deg);opacity:1;visibility:visible}
+/* add-to-cart notification: top-centre, above nav/cart drawer/scrim so it is
+   always seen (bottom toast hid behind View Order pill + sticky bar, and
+   z-index 210 put it under the drawer when adding with the cart open) */
+.toast{opacity:0;visibility:hidden;position:fixed;left:50%;top:calc(86px + env(safe-area-inset-top,0px));transform:translate(-50%,-18px) scale(.96);background:#1faa55;color:#fff;font-family:'Archivo',system-ui,sans-serif;font-weight:800;font-size:16px;line-height:1.35;text-align:center;padding:14px 22px;border-radius:16px;border:1.5px solid rgba(255,255,255,.35);z-index:400;box-shadow:0 24px 52px rgba(0,0,0,.55);transition:transform .38s cubic-bezier(.34,1.6,.64,1),opacity .25s,visibility .25s;pointer-events:none;width:max-content;max-width:min(92vw,520px)}
+.toast.on{transform:translate(-50%,0) scale(1);opacity:1;visibility:visible}
 .scrim{display:none;position:fixed;inset:0;background:rgba(5,3,2,.68);backdrop-filter:blur(4px);z-index:220;touch-action:none;overscroll-behavior:none}
 .scrim.on{display:block;animation:fadeIn .3s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -501,7 +504,7 @@ html.cart-open,body.cart-open{overflow:hidden!important;overscroll-behavior:none
   .book-progress span{margin-top:8px;font-size:21px}
   .book-hint{font-size:12.5px;line-height:1.55;margin-top:12px;padding-inline:6px}
   .float-cart{right:12px;bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 19px;min-height:49px;font-size:14.5px}
-  .toast{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{top:calc(78px + env(safe-area-inset-top,0px));font-size:15px;padding:13px 18px}
   .sticky-bar{padding:9px 10px calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .sticky-bar a{min-height:50px;padding:12px 4px;font-size:14px}
 }
@@ -832,7 +835,7 @@ body.table-mode .drawer-head p::after{content:' · table order'}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
   View Order · <span id="floatCount">0</span>
 </button>
-<div class="toast" id="toast">added to your order!</div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">added to your order!</div>
 
 
 <section id="tableApp" aria-label="Table menu">
@@ -1154,9 +1157,16 @@ document.getElementById('bookPrev').addEventListener('click', function(){ bookFl
 var toastTimer;
 function showToast(msg){
   var t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('on');
+  if (!t) return;
+  t.textContent = msg;
+  /* restart the pop even on rapid repeat adds, so each add is noticed */
+  t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2000);
+  toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+}
+function addedToast(id){
+  var d = dishById(id), n = cart[id] || 0;
+  showToast('\u2713 ' + (d ? d.name : 'Dish') + ' added to cart' + (n > 1 ? ' \u00b7 Qty ' + n : ''));
 }
 function cartTotal(){ var n=0; for (var k in cart) n+=cart[k]; return n; }
 function renderCart(){
@@ -1185,15 +1195,20 @@ document.addEventListener('click', function(e){
   if (add){
     var id = add.getAttribute('data-add');
     cart[id] = (cart[id]||0)+1;
-    renderCart();
+    addedToast(id);
     flyToCart(add);
-    showToast(dishById(id).name + ' — added!');
+    renderCart();
     add.classList.add('added'); add.textContent = '✓ Added';
     setTimeout(function(){ add.classList.remove('added'); add.textContent = '+ Add'; }, 1300);
     return;
   }
   var inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
-  if (inc){ cart[inc.getAttribute('data-inc')]++; renderCart(); }
+  if (inc){
+    var iid = inc.getAttribute('data-inc');
+    cart[iid] = (cart[iid]||0)+1;
+    addedToast(iid);
+    renderCart();
+  }
   if (dec){
     var did = dec.getAttribute('data-dec');
     cart[did]--; if (cart[did]<=0) delete cart[did];
