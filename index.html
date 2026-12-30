@@ -464,6 +464,27 @@ footer p,footer a{color:var(--muted);font-size:15.5px}
   .sticky-bar a.wa{background:#25d366;color:#06340f;border-color:#25d366}
   .sticky-bar a:active{transform:scale(.95)}
   footer{padding:46px 0 calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* mobile proper: menu book + floating order must not cover controls/hint
+     (Akku screenshot 2026-12-30: View Order pill sat over the page arrows
+     and the 'Drag, swipe...' hint, hint text cut behind it) */
+  .wrap,.hero-grid{width:calc(100% - 32px)}
+  .book-sec{padding:72px 0 168px}
+  .book-head p{font-size:15px}
+  .book-stage{margin-top:34px}
+  .book-edges{width:calc(100vw - 36px)}
+  .pf-page{padding:20px 18px}
+  .mi{padding:9px 0}
+  .mi .add-btn{min-height:42px;padding:9px 15px}
+  .contents li{padding:16px 0}
+  .book-controls{margin-top:26px;gap:16px}
+  .book-btn{width:52px;height:52px;font-size:20px;flex:none}
+  .book-progress{width:min(200px,44vw)}
+  .book-progress span{margin-top:8px;font-size:21px}
+  .book-hint{font-size:12.5px;line-height:1.55;margin-top:12px;padding-inline:6px}
+  .float-cart{right:12px;bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 19px;min-height:49px;font-size:14.5px}
+  .toast{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sticky-bar{padding:9px 10px calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sticky-bar a{min-height:50px;padding:12px 4px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
