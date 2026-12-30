@@ -15,8 +15,17 @@ button{background:#e01e14;color:#fff;border:none;font:inherit;font-weight:900;pa
 .card img{width:200px;height:200px;margin:0 auto}
 .scan{font-weight:700;margin:14px 0 8px;line-height:1.45}
 .tbl{display:inline-block;background:#e01e14;color:#fff;font-weight:900;letter-spacing:.14em;padding:7px 20px;border-radius:999px}
-@media print{body{background:#fff;padding:0}h1,p.sub,button{display:none}
-.grid{grid-template-columns:repeat(2,1fr);gap:14px}.card{border:1px solid #ddd}}
+@page{size:A4 portrait;margin:0}
+@media print{
+*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+body{background:#fff;padding:10mm}h1,p.sub,button{display:none}
+.grid{grid-template-columns:repeat(2,1fr);gap:6mm}
+.card{background:#fff6e9!important;color:#140d0a!important;border:1px solid #e8d9c4;border-radius:6mm;padding:5mm 4mm;page-break-inside:avoid}
+.brand{font-size:20px}.tag{color:#e01e14!important;font-size:10px;margin:1mm 0 3mm}
+.card img{width:38mm;height:38mm}
+.scan{font-size:13px;margin:3mm 0 2mm}
+.tbl{background:#e01e14!important;color:#fff!important;font-size:13px;padding:2mm 6mm}
+}
 </style></head><body>
 <h1>Tasty Notes — table QR codes</h1>
 <p class="sub">Print this page, cut each card and keep one on every table. Customers scan, see only the menu, add dishes with their name and send the order on WhatsApp — no login. Tables 1–20 below; each QR opens tastynotesuae.vercel.app/table/N.</p>
