@@ -17,7 +17,7 @@
   color-scheme:dark;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto} /* explicit smooth in router; CSS smooth breaks GSAP pin */
 html,body{overflow-x:clip}
 body{background:var(--black);color:var(--cream);font-family:'Archivo',system-ui,sans-serif;line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 img{display:block;max-width:100%}
@@ -411,7 +411,7 @@ footer p,footer a{color:var(--muted);font-size:15.5px}
 .fly-dot{position:fixed;z-index:300;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:19px;display:grid;place-items:center;pointer-events:none;box-shadow:0 14px 30px rgba(224,30,20,.55)}
 .toast{opacity:0;visibility:hidden;position:fixed;left:50%;bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,84px) rotate(-2deg);background:var(--cream);color:#1c1008;font-family:'Caveat',cursive;font-weight:700;font-size:25px;padding:12px 28px;border-radius:16px;z-index:210;box-shadow:0 24px 52px rgba(0,0,0,.55);transition:transform .5s cubic-bezier(.34,1.6,.64,1),opacity .3s;pointer-events:none;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
 .toast.on{transform:translate(-50%,0) rotate(-2deg);opacity:1;visibility:visible}
-.scrim{display:none;position:fixed;inset:0;background:rgba(5,3,2,.68);backdrop-filter:blur(4px);z-index:220}
+.scrim{display:none;position:fixed;inset:0;background:rgba(5,3,2,.68);backdrop-filter:blur(4px);z-index:220;touch-action:none;overscroll-behavior:none}
 .scrim.on{display:block;animation:fadeIn .3s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .drawer{display:none;position:fixed;top:0;right:0;bottom:0;width:min(432px,94vw);background:var(--coal);z-index:230;flex-direction:column;box-shadow:-28px 0 70px rgba(0,0,0,.6);border-left:1px solid var(--line)}
@@ -422,7 +422,8 @@ footer p,footer a{color:var(--muted);font-size:15.5px}
 .drawer-head p{color:var(--muted);font-size:13px}
 .close-x{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);font-size:16px;display:grid;place-items:center;transition:transform .4s,border-color .3s,color .3s;flex:none;color:var(--cream)}
 .close-x:hover{transform:rotate(90deg);border-color:var(--red);color:var(--red2)}
-.drawer-body{flex:1;overflow-y:auto;padding:20px 24px}
+.drawer-body{flex:1;overflow-y:auto;padding:20px 24px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.cart-open,body.cart-open{overflow:hidden!important;overscroll-behavior:none}
 .cart-empty{text-align:center;color:var(--muted);padding:56px 10px;font-family:'Caveat',cursive;font-weight:700;font-size:28px;line-height:1.35}
 .cart-row{display:flex;align-items:center;gap:13px;background:var(--coal2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:11px;animation:popIn .45s cubic-bezier(.34,1.5,.64,1) both}
 @keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
@@ -1088,8 +1089,47 @@ function flyToCart(fromEl){
     if (cc.animate) cc.animate([{transform:'scale(1)'},{transform:'scale(1.55)'},{transform:'scale(1)'}], {duration:420, easing:'cubic-bezier(.34,1.8,.64,1)'});
   };
 }
-function openDrawer(){ document.getElementById('drawer').classList.add('on'); document.getElementById('scrim').classList.add('on'); document.body.style.overflow='hidden'; }
-function closeDrawer(){ document.getElementById('drawer').classList.remove('on'); document.getElementById('scrim').classList.remove('on'); document.body.style.overflow=''; }
+/* cart scroll lock: body overflow alone doesn't stop the html scroller / iOS touch scroll,
+   so lock html+body, compensate for the disappearing scrollbar, and block touch/wheel
+   chaining outside the drawer (inside .drawer-body scrolls, but not past its edges) */
+var drawerOpen = false, drawerTouchY = null;
+function lockScroll(){
+  if (drawerOpen) return; drawerOpen = true;
+  var sw = window.innerWidth - document.documentElement.clientWidth;
+  if (sw > 0) document.body.style.paddingRight = sw + 'px';
+  document.documentElement.classList.add('cart-open');
+  document.body.classList.add('cart-open');
+}
+function unlockScroll(){
+  if (!drawerOpen) return; drawerOpen = false; drawerTouchY = null;
+  document.documentElement.classList.remove('cart-open');
+  document.body.classList.remove('cart-open');
+  document.body.style.paddingRight = '';
+}
+function openDrawer(){ lockScroll(); document.getElementById('drawer').classList.add('on'); document.getElementById('scrim').classList.add('on'); }
+function closeDrawer(){ document.getElementById('drawer').classList.remove('on'); document.getElementById('scrim').classList.remove('on'); unlockScroll(); }
+function drawerBodyOf(e){ return (e.target && e.target.closest) ? e.target.closest('.drawer-body') : null; }
+document.addEventListener('touchstart', function(e){
+  if (drawerOpen && e.touches.length === 1) drawerTouchY = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchmove', function(e){
+  if (!drawerOpen) return;
+  var b = drawerBodyOf(e);
+  if (!b){ e.preventDefault(); return; }
+  if (e.touches.length !== 1 || drawerTouchY === null) return;
+  var dy = e.touches[0].clientY - drawerTouchY;
+  var atTop = b.scrollTop <= 0;
+  var atBottom = b.scrollTop + b.clientHeight >= b.scrollHeight - 1;
+  if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
+}, {passive:false});
+document.addEventListener('wheel', function(e){
+  if (!drawerOpen) return;
+  var b = drawerBodyOf(e);
+  if (!b){ e.preventDefault(); return; }
+  var atTop = b.scrollTop <= 0;
+  var atBottom = b.scrollTop + b.clientHeight >= b.scrollHeight - 1;
+  if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) e.preventDefault();
+}, {passive:false});
 document.getElementById('openCart').addEventListener('click', openDrawer);
 document.getElementById('floatCart').addEventListener('click', openDrawer);
 document.getElementById('closeCart').addEventListener('click', closeDrawer);
@@ -1306,7 +1346,7 @@ if (window.gsap && !reduced){
     scrollTrigger:{trigger:'#breakfast', start:'top 85%', end:'center center', scrub:0.35}});
   gsap.fromTo('#ritualImg', {yPercent:-13}, {yPercent:0, ease:'none',
     scrollTrigger:{trigger:'#breakfast', start:'top bottom', end:'bottom top', scrub:0.35}});
-  gsap.from('.ritual-tags span', {y:34, opacity:0, scale:0.8, duration:0.7, ease:'back.out(2)', stagger:0.09,
+  gsap.from('.ritual-tags span', {y:34, opacity:0, scale:0.8, duration:0.7, ease:'back.out(2)', stagger:0.09, immediateRender:false,
     scrollTrigger:{trigger:'.ritual-tags', start:'top 90%', once:true}});
 
   /* signature horizontal scroll (desktop) / native swipe (mobile) */
@@ -1321,7 +1361,7 @@ if (window.gsap && !reduced){
         scrub:0.5, pin:true, anticipatePin:1, invalidateOnRefresh:true
       }
     });
-    gsap.from('.sig-card', {y:70, rotate:2.5, opacity:0, duration:0.9, ease:'power3.out', stagger:0.1, clearProps:'transform,opacity',
+    gsap.from('.sig-card', {y:70, rotate:2.5, opacity:0, duration:0.9, ease:'power3.out', stagger:0.1, clearProps:'transform,opacity', immediateRender:false,
       scrollTrigger:{trigger:'#signature', start:'top 75%', once:true}});
     return function(){ tween.scrollTrigger && tween.scrollTrigger.kill(); tween.kill(); gsap.set(track,{x:0}); };
   });
@@ -1332,14 +1372,14 @@ if (window.gsap && !reduced){
     vp.style.webkitOverflowScrolling = 'touch';
     document.querySelectorAll('.sig-card').forEach(function(c){ c.style.scrollSnapAlign = 'center'; });
     document.querySelector('.sig-hint').innerHTML = 'swipe the plates — <b>tap + Add</b>';
-    gsap.from('.sig-card', {x:80, opacity:0, duration:0.9, ease:'power3.out', stagger:0.1, clearProps:'transform,opacity',
+    gsap.from('.sig-card', {x:80, opacity:0, duration:0.9, ease:'power3.out', stagger:0.1, clearProps:'transform,opacity', immediateRender:false,
       scrollTrigger:{trigger:'#signature', start:'top 75%', once:true}});
     return function(){ vp.style.overflowX=''; vp.style.scrollSnapType=''; };
   });
 
   /* book entrance + auto-open cover */
   gsap.from('#bookStage', {
-    y:70, rotateX:8, opacity:0, scale:0.97, duration:0.9, ease:'power3.out', clearProps:'transform',
+    y:70, rotateX:8, opacity:0, scale:0.97, duration:0.9, ease:'power3.out', clearProps:'transform,opacity', immediateRender:false,
     scrollTrigger:{trigger:'#menu', start:'top 62%', once:true,
       onEnter:function(){
         setTimeout(function(){
@@ -1397,7 +1437,12 @@ if (window.gsap && !reduced){
     if (!el) return 0;
     if (id === 'top') return 0;
     var anchor = el.closest ? (el.closest('.pin-spacer') || el) : el;
-    return Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - NAV_OFFSET);
+    var y = anchor.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
+    /* Signature is GSAP-pinned: landing exactly on the pin start can leave a
+       blank pin-spacer on screen. Land 12px before pinning starts instead —
+       header + cards fully visible, one scroll tick pins and slides. */
+    if (id === 'signature' && anchor !== el) y -= 12;
+    return Math.max(0, y);
   }
   function scrollToY(y, smooth){
     if (smooth && !reduced){ window.scrollTo({top:y, behavior:'smooth'}); return; }
@@ -1413,12 +1458,51 @@ if (window.gsap && !reduced){
       if (on) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
     });
   }
+  var navToken = 0;
+  function sectionVisible(id){
+    var el = document.getElementById(id);
+    if (!el) return true;
+    var r = el.getBoundingClientRect();
+    return r.bottom > 140 && r.top < window.innerHeight - 80;
+  }
+  function forceShow(id){
+    /* a jumped-past reveal must never leave the landed section invisible */
+    var el = document.getElementById(id); if (!el) return;
+    el.querySelectorAll('.reveal,.sig-card').forEach(function(n){
+      if (parseFloat(getComputedStyle(n).opacity) < 0.05){
+        n.style.opacity = ''; n.style.transform = '';
+        if (window.gsap) gsap.set(n, {clearProps:'opacity,transform'});
+      }
+    });
+  }
+  var navLastY = -1;
+  function verifyArrival(path, token, tries){
+    if (token !== navToken || norm(location.pathname) !== path) return;
+    var id = ROUTES[path];
+    if (!id || id === 'top' || sectionVisible(id)){ if (id) forceShow(id); return; }
+    /* still smooth-scrolling towards it? wait for the scroll to settle */
+    if (tries > 0 && Math.abs(window.scrollY - navLastY) > 4){
+      navLastY = window.scrollY;
+      setTimeout(function(){ verifyArrival(path, token, tries - 1); }, 450);
+      return;
+    }
+    scrollToY(sectionTop(id), false);
+    forceShow(id);
+    if (tries > 0){ navLastY = window.scrollY;
+      setTimeout(function(){ verifyArrival(path, token, tries - 1); }, 450); }
+  }
   function go(path, push, smooth){
     var id = ROUTES[path]; if (!id) return false;
-    spyLockUntil = Date.now() + (smooth ? 900 : 350);
+    spyLockUntil = Date.now() + (smooth ? 1700 : 500);
     if (push && norm(location.pathname) !== path) history.pushState({route:path}, '', path);
     setActive(path);
     scrollToY(sectionTop(id), smooth);
+    var token = ++navToken; navLastY = window.scrollY;
+    /* user grabbing the scroll cancels the arrival correction */
+    ['wheel','touchstart','keydown'].forEach(function(ev){
+      window.addEventListener(ev, function(){ if (token === navToken) navToken++; }, {passive:true, once:true});
+    });
+    setTimeout(function(){ verifyArrival(path, token, 2); }, smooth ? 950 : 120);
     return true;
   }
 
@@ -1466,6 +1550,7 @@ if (window.gsap && !reduced){
     });
   }
 
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   /* initial position: clean path, or legacy #hash converted to clean route */
   var initial = routeOf(location.pathname);
   if (!initial && location.hash){
@@ -1482,12 +1567,17 @@ if (window.gsap && !reduced){
       ['wheel','touchstart','keydown'].forEach(function(ev){
         window.addEventListener(ev, function(){ userMoved = true; }, {passive:true, once:true});
       });
-      /* re-pin once layout/fonts/GSAP settle, unless Akku already scrolled */
+      /* re-pin once layout/fonts/GSAP settle, unless Akku already scrolled;
+         then verify the section is actually on screen (not a blank spacer) */
       window.addEventListener('load', function(){
         if (!userMoved) scrollToY(sectionTop(ROUTES[initial]), false);
-        setTimeout(function(){
-          if (!userMoved) scrollToY(sectionTop(ROUTES[initial]), false);
-        }, 500);
+        [500, 1400].forEach(function(ms){
+          setTimeout(function(){
+            if (userMoved) return;
+            if (!sectionVisible(ROUTES[initial])) scrollToY(sectionTop(ROUTES[initial]), false);
+            forceShow(ROUTES[initial]);
+          }, ms);
+        });
       });
     }
   }
