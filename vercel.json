@@ -32,6 +32,18 @@
     {
       "source": "/reviews",
       "destination": "/index.html"
+    },
+    {
+      "source": "/table",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/table/:n",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/qr",
+      "destination": "/qr.html"
     }
   ]
 }
